@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yacht Charter Marketplace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome ikonok -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <!-- HERO / KERESŐ SZEKCIÓ -->
+    <div class="relative bg-slate-900 text-white pb-12 pt-8 px-4 sm:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="toggleModal(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded uppercase tracking-wider transition shadow-lg flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Új Yacht Hozzáadása
+                </button>
+                <div class="text-right">
+                    <h2 class="text-2xl font-bold tracking-wider text-gray-200 uppercase">Exotic Locations</h2>
+                    <button class="bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs px-4 py-1.5 rounded mt-1">READ MORE</button>
+                </div>
+            </div>
+
+            <!-- Kereső Box -->
+            <div class="bg-sky-500 rounded-xl p-6 shadow-xl">
+                <h3 id="countHeader" class="text-xl font-semibold mb-4 text-white">Luxury Yachts for Charter</h3>
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                    <select id="filterWhere" class="p-3 rounded-lg text-gray-700 bg-white font-medium text-sm focus:outline-none">
+                        <option value="">Where (Mind)</option>
+                        <option value="mediterranean">Földközi-tenger</option>
+                        <option value="caribbean">Karib-tenger</option>
+                    </select>
+
+                    <select id="filterWhen" class="p-3 rounded-lg text-gray-700 bg-white font-medium text-sm focus:outline-none">
+                        <option value="">When</option>
+                        <option value="summer">Nyár</option>
+                        <option value="winter">Tél</option>
+                    </select>
+
+                    <select id="filterGuests" class="p-3 rounded-lg text-gray-700 bg-white font-medium text-sm focus:outline-none">
+                        <option value="0">Guests (Mind)</option>
+                        <option value="12">12+ fő</option>
+                        <option value="30">30+ fő</option>
+                    </select>
+
+                    <select id="filterCabins" class="p-3 rounded-lg text-gray-700 bg-white font-medium text-sm focus:outline-none">
+                        <option value="0">Cabins (Mind)</option>
+                        <option value="10">10+ kabin</option>
+                        <option value="15">15+ kabin</option>
+                    </select>
+
+                    <select id="filterType" class="p-3 rounded-lg text-gray-700 bg-white font-medium text-sm focus:outline-none">
+                        <option value="">Yacht Type</option>
+                        <option value="motor">Motoros Yacht</option>
+                        <option value="sailing">Vitorlás</option>
+                    </select>
+
+                    <button onclick="renderYachts()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold p-3 rounded-lg flex items-center justify-center gap-2 text-sm uppercase transition shadow">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEJLÉC ÉS LEÍRÁS -->
+    <div class="max-w-4xl mx-auto text-center py-10 px-4">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">The Luxury Yacht Charter Marketplace</h1>
+        <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+            Find and book your dream yacht through YachtCharterFleet, the world's leading luxury yacht charter comparison site. View ALL superyachts available to rent, get expert advice from our comprehensive destination guides and be inspired by our bespoke superyacht itineraries. Let us connect you with a knowledgeable local charter broker to help you plan and book your fully-crewed private yachting vacation today.
+        </p>
+    </div>
+
+    <!-- GRID SZEKCIÓ -->
+    <div class="max-w-7xl mx-auto px-4 pb-16">
+        <div id="yachtGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+
+    <!-- YACHT RÉSZLETEK MODAL (KATTINTÁSRA MEGJELENŐ ABLAK) -->
+    <div id="detailsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-xl w-full overflow-hidden relative">
+            <button onclick="toggleDetailsModal(false)" class="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white w-8 h-8 rounded-full flex items-center justify-center z-10 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="detailImg" src="" class="w-full h-64 object-cover">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-2">
+                    <h2 id="detailName" class="text-2xl font-bold text-gray-900"></h2>
+                    <span id="detailPrice" class="text-xl font-extrabold text-emerald-600"></span>
+                </div>
+                <p id="detailBuilder" class="text-sm text-gray-500 mb-4"></p>
+                
+                <div class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg mb-6 text-sm">
+                    <div><span class="font-semibold text-gray-700">Hosszúság:</span> <span id="detailLength"></span></div>
+                    <div><span class="font-semibold text-gray-700">Évjárat:</span> <span id="detailYear"></span></div>
+                    <div><span class="font-semibold text-gray-700">Vendégek:</span> <span id="detailGuests"></span> fő</div>
+                    <div><span class="font-semibold text-gray-700">Kabinok:</span> <span id="detailCabins"></span> db</div>
+                    <div><span class="font-semibold text-gray-700">Helyszín:</span> <span id="detailLocation" class="capitalize"></span></div>
+                </div>
+
+                <button onclick="alert('Kerek megkereses elkuldve!')" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-lg text-sm transition shadow">
+                    Foglalási Ajánlat Kérése
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÚJ YACHT MODAL (CREATION FORM) -->
+    <div id="addModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-lg font-bold text-gray-900">Új Yacht Hozzáadása</h3>
+                <button onclick="toggleModal(false)" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div id="errorMessage" class="hidden mb-4 p-3 bg-red-100 border border-red-400 text-red-700 text-xs rounded-lg font-semibold"></div>
+
+            <form id="yachtForm" onsubmit="handleCreate(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Yacht Neve *</label>
+                    <input type="text" id="newName" placeholder="Pl. Superyacht Alpha" class="w-full p-2 border border-gray-300 rounded text-sm focus:outline-sky-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Méret (pl. 350ft)</label>
+                        <input type="text" id="newLength" value="300ft" class="w-full p-2 border border-gray-300 rounded text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Gyártó</label>
+                        <input type="text" id="newBuilder" value="Benetti" class="w-full p-2 border border-gray-300 rounded text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Vendégek száma</label>
+                        <input type="number" id="newGuests" value="12" class="w-full p-2 border border-gray-300 rounded text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Kabinok száma</label>
+                        <input type="number" id="newCabins" value="8" class="w-full p-2 border border-gray-300 rounded text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Helyszín</label>
+                        <select id="newLocation" class="w-full p-2 border border-gray-300 rounded text-sm">
+                            <option value="mediterranean">Földközi-tenger</option>
+                            <option value="caribbean">Karib-tenger</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Ár / hét</label>
+                        <input type="text" id="newPrice" value="$1,500,000" class="w-full p-2 border border-gray-300 rounded text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Kép fájlneve</label>
+                    <input type="text" id="newImg" value="renaissance.jpg" class="w-full p-2 border border-gray-300 rounded text-sm">
+                </div>
+                <button type="submit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-2.5 rounded-lg text-sm transition mt-2 shadow">Mentés</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIKA -->
+    <script>
+        let yachts = [
+            { id: 1, name: 'Renaissance', length: '367ft', builder: 'Freire Shipyard', year: 2023, price: '$3,504,000', guests: 36, cabins: 19, location: 'mediterranean', img: 'renaissance.jpg' },
+            { id: 2, name: 'IJE', length: '354ft', builder: 'Benetti', year: 2019, price: 'POA', guests: 12, cabins: 11, location: 'mediterranean', img: 'ije.jpg' },
+            { id: 3, name: 'Mar', length: '351ft', builder: 'Benetti', year: 2020, price: '$2,102,000', guests: 12, cabins: 8, location: 'caribbean', img: 'mar.jpg' },
+            { id: 4, name: 'Dream', length: '349ft', builder: 'Olympic Yacht Services', year: 1997, price: 'POA', guests: 36, cabins: 22, location: 'mediterranean', img: 'dream.jpg' },
+            { id: 5, name: 'Black Pearl', length: '344ft', builder: 'Oceanco', year: 2018, price: '$993,000', guests: 12, cabins: 7, location: 'caribbean', img: 'black-pearl.jpg' },
+            { id: 6, name: 'Nixie', length: '336ft', builder: 'Lurssen', year: 2026, price: '$2,803,000', guests: 12, cabins: 10, location: 'mediterranean', img: 'nixie.jpg' },
+            { id: 7, name: 'Christina O', length: '325ft', builder: 'Canadian Vickers', year: 1943, price: '$818,000', guests: 36, cabins: 17, location: 'caribbean', img: 'christina-o.jpg' },
+            { id: 8, name: 'Carinthia VII', length: '319ft', builder: 'Lurssen', year: 2002, price: '$1,752,000', guests: 12, cabins: 8, location: 'mediterranean', img: 'carinthia-vii.jpg' }
+        ];
+
+        function renderYachts() {
+            const grid = document.getElementById('yachtGrid');
+            const selectedWhere = document.getElementById('filterWhere').value;
+            const minGuests = parseInt(document.getElementById('filterGuests').value) || 0;
+            const minCabins = parseInt(document.getElementById('filterCabins').value) || 0;
+            
+            grid.innerHTML = '';
+
+            const filtered = yachts.filter(item => {
+                const matchWhere = selectedWhere === '' || item.location === selectedWhere;
+                const matchGuests = item.guests >= minGuests;
+                const matchCabins = item.cabins >= minCabins;
+                return matchWhere && matchGuests && matchCabins;
+            });
+
+            document.getElementById('countHeader').innerText = `${filtered.length} Crewed Luxury Yachts for Charter`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p class="col-span-4 text-center text-gray-500 py-10 font-semibold">Nincs a szűrésnek megfelelő találat.</p>';
+                return;
+            }
+
+            filtered.forEach(yacht => {
+                const card = `
+                    <div onclick="openDetails(${yacht.id})" class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition duration-200 border border-gray-100 flex flex-col justify-between cursor-pointer group">
+                        <div>
+                            <div class="relative h-48 overflow-hidden bg-gray-200">
+                                <img src="${yacht.img}" alt="${yacht.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://via.placeholder.com/500x300?text=K%C3%A9p+Nem+Tal%C3%A1lhat%C3%B3'">
+                                <button onclick="event.stopPropagation(); deleteYacht(${yacht.id})" title="Törlés Megerősítéssel" class="absolute top-3 right-3 bg-red-600/80 hover:bg-red-600 text-white p-2 rounded-full text-xs shadow transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-1">
+                                    <h3 class="font-bold text-lg text-gray-900 group-hover:text-sky-600 transition">${yacht.name}</h3>
+                                    <div class="flex items-center gap-3 text-xs text-gray-500 font-semibold">
+                                        <span><i class="fa-solid fa-users"></i> ${yacht.guests}</span>
+                                        <span><i class="fa-solid fa-bed"></i> ${yacht.cabins}</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-500">${yacht.length} ${yacht.builder}</p>
+                                <p class="text-xs text-gray-400 mb-3">${yacht.year || 2024}</p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 border-t border-gray-50 pt-2 flex justify-between items-end">
+                            <div>
+                                <span class="text-xs text-gray-400 block">from</span>
+                                <span class="font-bold text-gray-800 text-sm">${yacht.price}</span>
+                                <span class="text-xs text-gray-500">p/week</span>
+                            </div>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded ${yacht.location === 'mediterranean' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">
+                                ${yacht.location}
+                            </span>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        // Részletek ablak megnyitása
+        function openDetails(id) {
+            const yacht = yachts.find(item => item.id === id);
+            if (!yacht) return;
+
+            document.getElementById('detailImg').src = yacht.img;
+            document.getElementById('detailName').innerText = yacht.name;
+            document.getElementById('detailPrice').innerText = yacht.price;
+            document.getElementById('detailBuilder').innerText = `${yacht.builder} kiadás`;
+            document.getElementById('detailLength').innerText = yacht.length;
+            document.getElementById('detailYear').innerText = yacht.year || 2024;
+            document.getElementById('detailGuests').innerText = yacht.guests;
+            document.getElementById('detailCabins').innerText = yacht.cabins;
+            document.getElementById('detailLocation').innerText = yacht.location === 'mediterranean' ? 'Földközi-tenger' : 'Karib-tenger';
+
+            toggleDetailsModal(true);
+        }
+
+        function toggleDetailsModal(show) {
+            const modal = document.getElementById('detailsModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function deleteYacht(id) {
+            if (confirm("Biztosan törölni szeretnéd ezt a yachtot?")) {
+                yachts = yachts.filter(item => item.id !== id);
+                renderYachts();
+            }
+        }
+
+        function handleCreate(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('newName').value.trim();
+            const errorDiv = document.getElementById('errorMessage');
+
+            if (!nameInput) {
+                errorDiv.innerText = "A hibaüzenet: A yacht nevének megadása kötelező!";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            errorDiv.classList.add('hidden');
+
+            const newYacht = {
+                id: Date.now(),
+                name: nameInput,
+                length: document.getElementById('newLength').value,
+                builder: document.getElementById('newBuilder').value,
+                year: 2026,
+                price: document.getElementById('newPrice').value,
+                guests: parseInt(document.getElementById('newGuests').value),
+                cabins: parseInt(document.getElementById('newCabins').value),
+                location: document.getElementById('newLocation').value,
+                img: document.getElementById('newImg').value
+            };
+
+            yachts.unshift(newYacht);
+            renderYachts();
+            toggleModal(false);
+            document.getElementById('yachtForm').reset();
+        }
+
+        function toggleModal(show) {
+            const modal = document.getElementById('addModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        renderYachts();
+    </script>
+</body>
+</html>
